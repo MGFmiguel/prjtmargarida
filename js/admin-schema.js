@@ -79,6 +79,7 @@ export const schemas = {
     fields: [
       text('nome', 'Nome do curso'),
       area('descricao', 'Descrição'),
+      { key: 'link_curso', label: 'Link do curso', type: 'url', required: false },
       select('categoria', 'Categoria', [
         'Capacitação profissional',
         'Artes e ofícios',

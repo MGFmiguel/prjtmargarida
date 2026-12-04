@@ -118,6 +118,19 @@ test('admin can create services and authorize accounts, but cannot remove own pr
     await db.exec(`delete from public.perfis where user_id='${outsider}'`);
   });
 });
+test('course links only allow HTTP(S) destinations', async () => {
+  await as('authenticated', admin, async () => {
+    await db.exec(
+      "insert into public.servicos(nome,descricao,link_curso) values ('Curso com link','Descrição do curso','https://example.com/inscricao')"
+    );
+    await assert.rejects(
+      db.exec(
+        "insert into public.servicos(nome,descricao,link_curso) values ('Curso inválido','Descrição do curso','javascript:alert(1)')"
+      ),
+      /servicos_link_curso_check/
+    );
+  });
+});
 test('server rejects invalid CPF, absent consent and inverted project dates', async () => {
   await as('anon', null, async () => {
     await assert.rejects(

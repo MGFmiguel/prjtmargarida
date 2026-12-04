@@ -34,6 +34,70 @@ test('home loads, service expansion, details and tabs work', async ({ page }, te
   await expect(page.getByRole('tabpanel')).toContainText('Respeito');
   expect(errors).toEqual([]);
 });
+test('home courses can be filtered by category and searched', async ({ page }) => {
+  await page.goto('/');
+  const categories = page.locator('#course-category-filter');
+  await expect(
+    categories.locator('option').filter({ hasText: 'Capacitação profissional' })
+  ).toHaveCount(1);
+
+  await categories.selectOption({ label: 'Capacitação profissional' });
+  await expect(page.locator('.course-category-title')).toHaveText(['Capacitação profissional']);
+  await expect(page.locator('#courses-list .project-card').first()).toBeVisible();
+
+  const courseTitle = await page
+    .locator('#courses-list .project-card .project-copy h3')
+    .first()
+    .textContent();
+  await page.getByLabel('Pesquisar cursos').fill(courseTitle.trim());
+  await expect(page.locator('#courses-list .project-card')).toHaveCount(1);
+  await page.getByLabel('Pesquisar cursos').fill('curso-inexistente');
+  await expect(page.locator('#courses-list')).toContainText(
+    'Nenhum curso encontrado com esses filtros.'
+  );
+});
+test('course signup opens its course link and offers help through contact', async ({ page }) => {
+  await page.route('**/js/supabase.js', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+        const courses = [
+          { id: 'course-with-link', nome: 'Curso com link', descricao: 'Descrição do curso.', categoria: 'Educação e cidadania', status: 'Inscrições abertas', link_curso: 'https://example.com/inscricao' },
+          { id: 'course-without-link', nome: 'Curso sem link', descricao: 'Outro curso.', categoria: 'Educação e cidadania', status: 'Inscrições abertas' }
+        ];
+        export const configured = true;
+        export const supabase = {
+          from(table) {
+            const query = {
+              select() { return query; },
+              eq() { return query; },
+              order() { return Promise.resolve({ data: table === 'servicos' ? courses : [], error: null }); }
+            };
+            return query;
+          }
+        };
+        export function requireConnection() { return supabase; }
+      `,
+    })
+  );
+  await page.goto('/');
+
+  await page.locator('[data-course="course-with-link"]').click();
+  const dialog = page.getByRole('dialog');
+  const enrollmentLink = dialog.getByRole('link', { name: 'Inscrever-se no curso' });
+  await expect(enrollmentLink).toHaveAttribute('href', 'https://example.com/inscricao');
+  await expect(enrollmentLink).toHaveAttribute('target', '_blank');
+  const helpLink = dialog.getByRole('link', { name: 'Pedir ajuda para se inscrever' });
+  const helpUrl = new URL(await helpLink.getAttribute('href'), 'http://localhost');
+  expect(helpUrl.pathname).toBe('/contato.html');
+  expect(helpUrl.searchParams.get('assunto')).toBe('Ajuda para inscrição: Curso com link');
+
+  await dialog.getByRole('button', { name: 'Fechar' }).click();
+  await page.locator('[data-course="course-without-link"]').click();
+  await expect(page.getByRole('dialog')).toContainText('O link para inscrição ainda não foi informado.');
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Inscrever-se no curso' })).toHaveCount(0);
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Pedir ajuda para se inscrever' })).toBeVisible();
+});
 test('contact form does not simulate success when Supabase is not configured', async ({ page }) => {
   await page.goto('/contato.html');
   await page.getByLabel('Nome *', { exact: true }).fill('Pessoa de teste');

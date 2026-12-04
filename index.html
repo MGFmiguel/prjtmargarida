@@ -73,6 +73,23 @@
               Oficinas e capacitações para aprender, descobrir talentos e fortalecer sua autonomia.
             </p>
           </div>
+          <div class="course-filters" aria-label="Filtros de cursos">
+            <label class="field" for="course-search">
+              Pesquisar cursos
+              <input
+                id="course-search"
+                type="search"
+                placeholder="Nome, descrição ou categoria"
+                autocomplete="off"
+              />
+            </label>
+            <label class="field" for="course-category-filter">
+              Categoria
+              <select id="course-category-filter">
+                <option value="">Todas as categorias</option>
+              </select>
+            </label>
+          </div>
           <div id="courses-list" aria-live="polite"></div>
         </div>
       </section>

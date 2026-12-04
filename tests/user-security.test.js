@@ -41,6 +41,9 @@ before(async () => {
   await db.exec(
     await readFile(new URL('../database/migrations/002_area_usuario.sql', import.meta.url), 'utf8')
   );
+  await db.exec(
+    await readFile(new URL('../database/migrations/005_link_curso.sql', import.meta.url), 'utf8')
+  );
   for (const [id, name, cpf] of [
     [alice, 'Alice Teste', '52998224725'],
     [bea, 'Beatriz Teste', '11144477735'],

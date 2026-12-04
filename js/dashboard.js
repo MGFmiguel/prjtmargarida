@@ -338,7 +338,7 @@ function fieldHTML(field, record) {
       const d = new Date(v);
       v = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     }
-    input = `<input ${attrs} type="${field.type}" value="${esc(v)}" ${field.type === 'text' ? 'maxlength="250"' : ''}>`;
+    input = `<input ${attrs} type="${field.type}" value="${esc(v)}" ${field.type === 'text' ? 'maxlength="250"' : field.type === 'url' ? 'maxlength="2048" pattern="https?://.+"' : ''}>`;
   }
   return `<label class="field ${field.type === 'textarea' ? 'full' : ''}">${esc(field.label)}${field.required ? ' *' : ''}${input}</label>`;
 }

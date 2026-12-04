@@ -39,6 +39,26 @@ test('administrator creates, edits, searches and deletes service', async ({ page
     .click();
   await expect(page.getByRole('cell', { name: 'Oficina editada', exact: true })).toHaveCount(0);
 });
+test('administrator saves the course enrollment link', async ({ page }) => {
+  await mockSupabase(page);
+  await page.goto('/cursos.html');
+  await page.getByRole('button', { name: 'Cadastrar curso' }).click();
+  await page.getByLabel('Nome do curso').fill('Curso com inscrição online');
+  await page.getByLabel('Descrição').fill('Descrição para validar o link do curso.');
+  await page.getByLabel('Categoria').selectOption('Educação e cidadania');
+  await page.getByLabel('Status do curso').selectOption('Inscrições abertas');
+  await page.getByLabel('Link do curso', { exact: true }).fill('https://example.com/inscricao');
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+
+  await page
+    .getByRole('row')
+    .filter({ hasText: 'Curso com inscrição online' })
+    .getByRole('button', { name: 'Editar registro' })
+    .click();
+  await expect(page.getByLabel('Link do curso', { exact: true })).toHaveValue(
+    'https://example.com/inscricao'
+  );
+});
 test('employee can create and update appointment and cannot open reports', async ({ page }) => {
   await mockSupabase(page, 'funcionario');
   await page.goto('/atendimentos.html');
